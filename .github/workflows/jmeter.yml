@@ -39,9 +39,23 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
       - name: Build WAR
-        run: bash ./gradlew --no-daemon war
+        shell: bash
+        run: |
+          build_log="$RUNNER_TEMP/gradle-war.log"
+          for attempt in 1 2 3; do
+            if bash ./gradlew --no-daemon war 2>&1 | tee "$build_log"; then
+              exit 0
+            fi
+            if [[ "$attempt" == 3 ]] || ! grep -q 'status code 429' "$build_log"; then
+              exit 1
+            fi
+            delay=$((15 * attempt))
+            echo "Maven Central returned HTTP 429. Retrying in ${delay}s."
+            sleep "$delay"
+          done
 
       - name: Install WildFly, JDBC driver and JMeter
         working-directory: ${{ runner.temp }}
@@ -50,7 +64,7 @@ jobs:
           jmeter_archive="apache-jmeter-${JMETER_VERSION}.tgz"
           jdbc_jar="postgresql-${POSTGRES_JDBC_VERSION}.jar"
           curl -fsSL --retry 3 -O "https://github.com/wildfly/wildfly/releases/download/${WILDFLY_VERSION}/${wildfly_archive}"
-          curl -fsSL --retry 3 -O "https://repo.maven.apache.org/maven2/org/postgresql/postgresql/${POSTGRES_JDBC_VERSION}/${jdbc_jar}"
+          curl -fsSL --retry 3 --retry-delay 15 -O "https://repo.maven.apache.org/maven2/org/postgresql/postgresql/${POSTGRES_JDBC_VERSION}/${jdbc_jar}"
           curl -fsSL --retry 3 -O "https://archive.apache.org/dist/jmeter/binaries/${jmeter_archive}"
           curl -fsSL --retry 3 -O "https://archive.apache.org/dist/jmeter/binaries/${jmeter_archive}.sha512"
           sha512sum --check "${jmeter_archive}.sha512"
