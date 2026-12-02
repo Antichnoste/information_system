@@ -246,7 +246,13 @@
           <stringProp name="HTTPSampler.connect_timeout">5000</stringProp>
           <stringProp name="HTTPSampler.response_timeout">30000</stringProp>
         </HTTPSamplerProxy>
-        <hashTree />
+        <hashTree>
+          <SyncTimer guiclass="SynchronizingTimerGui" testclass="SyncTimer" testname="Оба запроса одновременно" enabled="true">
+            <intProp name="groupSize">2</intProp>
+            <longProp name="timeoutInMs">10000</longProp>
+          </SyncTimer>
+          <hashTree />
+        </hashTree>
       </hashTree>
     </hashTree>
   </hashTree>

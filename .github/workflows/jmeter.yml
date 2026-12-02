@@ -1,0 +1,73 @@
+name: JMeter
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  concurrency:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      WILDFLY_VERSION: 35.0.1.Final
+      JMETER_VERSION: 5.6.3
+      POSTGRES_JDBC_VERSION: 42.7.5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: humanity
+          POSTGRES_USER: humanity
+          POSTGRES_PASSWORD: humanity
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U humanity -d humanity"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build WAR
+        run: bash ./gradlew --no-daemon war
+
+      - name: Install WildFly, JDBC driver and JMeter
+        working-directory: ${{ runner.temp }}
+        run: |
+          wildfly_archive="wildfly-${WILDFLY_VERSION}.tar.gz"
+          jmeter_archive="apache-jmeter-${JMETER_VERSION}.tgz"
+          jdbc_jar="postgresql-${POSTGRES_JDBC_VERSION}.jar"
+          curl -fsSL --retry 3 -O "https://github.com/wildfly/wildfly/releases/download/${WILDFLY_VERSION}/${wildfly_archive}"
+          curl -fsSL --retry 3 -O "https://repo.maven.apache.org/maven2/org/postgresql/postgresql/${POSTGRES_JDBC_VERSION}/${jdbc_jar}"
+          curl -fsSL --retry 3 -O "https://archive.apache.org/dist/jmeter/binaries/${jmeter_archive}"
+          curl -fsSL --retry 3 -O "https://archive.apache.org/dist/jmeter/binaries/${jmeter_archive}.sha512"
+          sha512sum --check "${jmeter_archive}.sha512"
+          tar -xzf "$wildfly_archive"
+          tar -xzf "$jmeter_archive"
+
+      - name: Run JMeter concurrency scenario
+        env:
+          POSTGRES_PORT: ${{ job.services.postgres.ports[5432] }}
+        run: bash scripts/jmeter/run-ci.sh
+
+      - name: Upload JMeter report and logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: jmeter-results
+          path: |
+            build/jmeter/run.jtl
+            build/jmeter/jmeter.log
+            build/jmeter/wildfly.log
