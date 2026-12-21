@@ -11,6 +11,7 @@ dependencies {
     annotationProcessor 'org.projectlombok:lombok:1.18.30'
     implementation 'org.mindrot:jbcrypt:0.4'
     jdbcDriver('org.postgresql:postgresql:42.7.5') { transitive = false }
+    jdbcDriver('com.alibaba:druid:1.2.27') { transitive = false }
 }
 
 sourceSets.main.resources.exclude 'static/**'
@@ -19,6 +20,13 @@ war {
     archiveFileName = 'ROOT.war'
     from('src/main/resources/static')
 }
+
+tasks.register('copyJdbc', Sync) {
+    from configurations.jdbcDriver
+    into layout.buildDirectory.dir('drivers')
+}
+tasks.named('assemble') { dependsOn 'copyJdbc' }
+
 def heliosUser = providers.gradleProperty('heliosUser').orElse('s466113')
 def heliosHost = providers.gradleProperty('heliosHost').orElse('se.ifmo.ru')
 def heliosPort = providers.gradleProperty('heliosPort').orElse('2222')

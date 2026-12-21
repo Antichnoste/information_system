@@ -45,9 +45,6 @@ Thumbs.db
 # Docker local overrides
 docker-compose.override.yml
 compose.override.yaml
-compose.yaml
-Dockerfile
-.dockerignore
 
 src/test
 

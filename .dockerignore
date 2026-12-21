@@ -1,0 +1,8 @@
+*
+!configure.cli
+!build/
+build/*
+!build/libs/
+build/libs/*
+!build/libs/ROOT.war
+!build/drivers/
