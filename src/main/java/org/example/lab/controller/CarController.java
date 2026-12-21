@@ -1,6 +1,8 @@
 package org.example.lab.controller;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.ws.rs.core.Context;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.*;
@@ -28,6 +30,16 @@ public class CarController {
     @Path("{id}")
     public CarResponse car(@PathParam("id") long id) {
         return carService.get(id);
+    }
+
+    @PUT
+    @Path("cache-logging")
+    @Consumes(MediaType.WILDCARD) // нам пофиг на тело запроса
+    public void setCacheLogging(@Context HttpServletRequest request, @QueryParam("enabled") boolean enabled) {
+        String username = (String) request.getSession(false)
+                                          .getAttribute("username");
+                                          
+        carService.setCacheLogging(username, enabled);
     }
 
     @POST

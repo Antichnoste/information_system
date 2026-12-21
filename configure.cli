@@ -4,8 +4,16 @@ module add --name=org.postgresql --resources=/tmp/postgresql.jar:/tmp/druid.jar 
 /subsystem=datasources/jdbc-driver=postgresql:add(driver-name=postgresql,driver-module-name=org.postgresql,driver-class-name=org.postgresql.Driver)
 
 batch
-/subsystem=datasources/data-source=HumanityDS:add(jndi-name=java:/jdbc/HumanityDS,driver-name=postgresql,datasource-class=com.alibaba.druid.pool.DruidDataSource,user-name=lab,password="${env.POSTGRES_PASSWORD}",max-pool-size=8,blocking-timeout-wait-millis=5000,validate-on-match=true,check-valid-connection-sql="SELECT 1")
+/subsystem=datasources/data-source=HumanityDS:add( \
+    jndi-name=java:/jdbc/HumanityDS,driver-name=postgresql,jta=true, \
+    datasource-class=com.alibaba.druid.pool.DruidDataSource, \
+    user-name=lab,password="${env.POSTGRES_PASSWORD}", \
+    max-pool-size=8,blocking-timeout-wait-millis=5000, \
+    validate-on-match=true,check-valid-connection-sql="SELECT 1")
 /subsystem=datasources/data-source=HumanityDS/connection-properties=url:add(value="jdbc:postgresql://postgres:5432/lab")
+/subsystem=datasources/data-source=HumanityDS/connection-properties=initialSize:add(value="1")
+/subsystem=datasources/data-source=HumanityDS/connection-properties=minIdle:add(value="1")
+/subsystem=datasources/data-source=HumanityDS/connection-properties=maxActive:add(value="8")
 /subsystem=datasources/data-source=HumanityDS/connection-properties=connectTimeout:add(value="3000")
 /subsystem=datasources/data-source=HumanityDS/connection-properties=socketTimeout:add(value="10000")
 /subsystem=datasources/data-source=HumanityDS/connection-properties=maxWait:add(value="5000")

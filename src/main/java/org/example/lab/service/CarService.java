@@ -5,6 +5,14 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.PersistenceUnit;
+import jakarta.ws.rs.ForbiddenException;
+import org.hibernate.SessionFactory;
+import org.example.lab.cache.LogCacheStats;
+import org.example.lab.model.AppUser;
+import org.example.lab.model.UserRole;
+import org.example.lab.repository.AppUserRepository;
 import java.util.ArrayList;
 import java.util.List;
 import org.example.lab.model.Car;
@@ -27,6 +35,20 @@ public class CarService {
     CarMapper mapper;
     @Inject
     Event<UpdateResource> changes;
+    @Inject
+    AppUserRepository users;
+    @PersistenceUnit(unitName = "humanity")
+    EntityManagerFactory factory;
+
+    public void setCacheLogging(String username, boolean enabled) {
+        AppUser user = users.findByUsername(username);
+        if (user == null || user.getRole() != UserRole.ADMIN) {
+            throw new ForbiddenException();
+        }
+        factory.unwrap(SessionFactory.class)
+            .getStatistics()
+            .setStatisticsEnabled(enabled);
+    }
 
     public List<CarResponse> list() {
         List<CarResponse> result = new ArrayList<>();
@@ -36,6 +58,7 @@ public class CarService {
         return result;
     }
 
+    @LogCacheStats
     public CarResponse get(long id) {
         return mapper.toResponse(carRepository.findById(id));
     }

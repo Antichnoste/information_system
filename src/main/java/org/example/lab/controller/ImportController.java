@@ -62,7 +62,7 @@ public class ImportController {
             String message = body instanceof Map<?, ?> map && map.get("message") instanceof String text ? text : "Не удалось импортировать файл";
             imports.recordFailure(username, message);
             throw error;
-        } catch (RuntimeException error) {
+        } catch (Exception error) {
             imports.recordFailure(username, "Не удалось сохранить файл");
             throw error;
         }
