@@ -36,6 +36,10 @@ services:
     build: .
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      MINIO_USER: ${MINIO_USER}
+      MINIO_PASSWORD: ${MINIO_PASSWORD}
+    volumes:
+      - ./build/demo:/demo:ro
     depends_on:
       postgres:
         condition: service_healthy

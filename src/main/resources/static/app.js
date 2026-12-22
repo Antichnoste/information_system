@@ -156,10 +156,16 @@ function renderPagedTable(key, kind, items) {
 }
 
 function renderHistory(history) {
+  const statuses = {
+    PENDING: 'В обработке',
+    SUCCESS: 'Успешно',
+    CLEANUP: 'Очистка',
+    FAILED: 'Ошибка',
+  };
   const rows = history.items.map((item) => {
     const cells = [
       item.id,
-      item.status === 'SUCCESS' ? 'Успешно' : 'Ошибка',
+      statuses[item.status],
       item.username,
       item.addedCount ?? '—',
       item.errorMessage ?? '—',

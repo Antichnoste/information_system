@@ -7,6 +7,8 @@ import jakarta.json.bind.JsonbBuilder;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import jakarta.ws.rs.WebApplicationException;
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CodingErrorAction;
@@ -18,8 +20,28 @@ import org.example.lab.exception.GlobalExceptionHandler;
 
 @ApplicationScoped
 public class ImportFileParser {
+    private static final int MAX_BYTES = 2_000_000;
+
     @Inject
     Validator validator;
+
+    public byte[] readFile(InputStream input) {
+        if (input == null) {
+            throw error(400, "Выберите JSON-файл");
+        }
+        try (input) {
+            byte[] bytes = input.readNBytes(MAX_BYTES + 1);
+            if (bytes.length > MAX_BYTES) {
+                throw error(413, "Файл больше 2 МБ");
+            }
+            if (bytes.length == 0) {
+                throw error(400, "Файл пустой");
+            }
+            return bytes;
+        } catch (IOException error) {
+            throw error(400, "Не удалось прочитать файл");
+        }
+    }
 
     public List<ImportHumanRequest> parse(byte[] bytes) {
         String text;
@@ -62,6 +84,6 @@ public class ImportFileParser {
     }
 
     private WebApplicationException error(int status, String message) {
-        return new WebApplicationException(GlobalExceptionHandler.response(status, message));
+        return new WebApplicationException(message, GlobalExceptionHandler.response(status, message));
     }
 }
