@@ -27,6 +27,13 @@ public class ImportService {
         return transactions.history(username, page, size);
     }
 
+    public record Download(String filename, byte[] bytes) {}
+
+    public Download download(String username, int id) throws Exception {
+        ImportHistory history = transactions.fileForDownload(username, id);
+        return new Download(history.originalName, files.get(history.objectKey));
+    }
+
     public ImportHistory upload(String username, String filename, InputStream input) throws Exception {
         ImportHistory pending = null;
         try {

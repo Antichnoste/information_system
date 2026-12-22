@@ -13,6 +13,10 @@ public class ImportHistoryRepository {
     @PersistenceContext(unitName = "humanity")
     EntityManager em;
 
+    public ImportHistory findById(int id) {
+        return em.find(ImportHistory.class, id);
+    }
+
     public ImportHistory lock(int id) {
         return em.find(ImportHistory.class, id, LockModeType.PESSIMISTIC_WRITE);
     }

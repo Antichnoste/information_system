@@ -170,7 +170,10 @@ function renderHistory(history) {
       item.addedCount ?? '—',
       item.errorMessage ?? '—',
     ].map((value) => `<td>${escapeHtml(value)}</td>`).join('');
-    return `<tr>${cells}</tr>`;
+    const file = item.originalName
+      ? `<a href="api/imports/${item.id}/file" download>Скачать ${escapeHtml(item.originalName)}</a>`
+      : '—';
+    return `<tr>${cells}<td>${file}</td></tr>`;
   }).join('');
 
   setHtml($('#history-table'), `
@@ -181,8 +184,9 @@ function renderHistory(history) {
         <th scope="col">Пользователь</th>
         <th scope="col">Добавлено персонажей</th>
         <th scope="col">Причина ошибки</th>
+        <th scope="col">Файл</th>
       </tr></thead>
-      <tbody>${rows || '<tr><td colspan="5">Операций импорта нет.</td></tr>'}</tbody>
+      <tbody>${rows || '<tr><td colspan="6">Операций импорта нет.</td></tr>'}</tbody>
     </table>
   `);
 

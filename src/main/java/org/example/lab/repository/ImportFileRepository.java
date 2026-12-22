@@ -1,5 +1,7 @@
 package org.example.lab.repository;
 
+import io.minio.GetObjectArgs;
+import io.minio.GetObjectResponse;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
@@ -35,6 +37,16 @@ public class ImportFileRepository {
                 .stream(new ByteArrayInputStream(bytes), bytes.length, -1)
                 .contentType("application/json")
                 .build());
+    }
+
+    public byte[] get(String key) throws Exception {
+        GetObjectArgs args = GetObjectArgs.builder()
+                .bucket(BUCKET).object(key)
+                .build();
+
+        try (GetObjectResponse input = client.getObject(args)) {
+            return input.readAllBytes();
+        }
     }
 
     public void delete(String key) throws Exception {

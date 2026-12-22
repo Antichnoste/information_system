@@ -68,10 +68,23 @@ public class ImportTransactionService {
                         history.status,
                         history.user.getUsername(),
                         history.status == ImportStatus.SUCCESS ? history.addedCount : null,
-                        history.status == ImportStatus.FAILED ? history.errorMessage : null));
+                        history.status == ImportStatus.FAILED ? history.errorMessage : null,
+                        history.status == ImportStatus.SUCCESS ? history.originalName : null));
             }
         }
         return new ImportHistoryPageResponse(items, total, page, size);
+    }
+
+    public ImportHistory fileForDownload(String username, int id) {
+        AppUser user = requireUser(username);
+        ImportHistory history = historyRepository.findById(id);
+        if (history == null || history.status != ImportStatus.SUCCESS) {
+            throw new WebApplicationException(GlobalExceptionHandler.response(404, "Файл импорта не найден"));
+        }
+        if (user.getRole() != UserRole.ADMIN && !user.getId().equals(history.user.getId())) {
+            throw new WebApplicationException(GlobalExceptionHandler.response(403, "Недостаточно прав"));
+        }
+        return history;
     }
 
     public ImportHistory start(String username, String filename) {

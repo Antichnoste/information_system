@@ -16,4 +16,5 @@ public class ImportHistoryResponse {
     private String username;
     private Integer addedCount;
     private String errorMessage;
+    private String originalName;
 }

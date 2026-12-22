@@ -10,6 +10,7 @@ import jakarta.ws.rs.FormParam;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.WebApplicationException;
@@ -17,6 +18,8 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.EntityPart;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import org.example.lab.dto.ImportHistoryPageResponse;
 import org.example.lab.exception.GlobalExceptionHandler;
@@ -37,6 +40,20 @@ public class ImportController {
             @DefaultValue("0") @QueryParam("page") int page,
             @DefaultValue("10") @QueryParam("size") int size) {
         return imports.history(username(), page, size);
+    }
+
+    @GET
+    @Path("{id}/file")
+    public Response download(@PathParam("id") int id) throws Exception {
+        ImportService.Download file = imports.download(username(), id);
+        String filename = URLEncoder.encode(file.filename(), StandardCharsets.UTF_8)
+                .replace("+", "%20")
+                .replace("*", "%2A");
+        return Response.ok(file.bytes(), MediaType.APPLICATION_JSON)
+                .header(
+                    "Content-Disposition",
+                    "attachment; filename*=UTF-8''" + filename)
+                .build();
     }
 
     @POST
