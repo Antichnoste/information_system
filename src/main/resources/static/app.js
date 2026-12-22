@@ -279,6 +279,7 @@ function showApp(session) {
   document.body.classList.remove('auth-page');
   revision++;
   $('#username').textContent = user;
+  $('#cache-logging').hidden = session.role !== 'ADMIN';
   $('#auth').hidden = true;
   $('#app').hidden = false;
   $('#auth-form').reset();
@@ -901,6 +902,17 @@ document.addEventListener('click', (event) => {
   if (button.dataset.edit) run(target, () => openEditor(button.dataset.edit, button.dataset.id));
   if (button.dataset.delete)
     run(target, () => openDelete(button.dataset.delete, button.dataset.id));
+  if (button.dataset.logging) {
+    const enabled = button.dataset.logging === 'true';
+    run(
+      target,
+      async () => {
+        await api(`cars/cache-logging?enabled=${enabled}`, 'PUT');
+        target.textContent = `Логирование статистики L2-кэша ${enabled ? 'включено' : 'выключено'}.`;
+      },
+      $('#cache-logging'),
+    );
+  }
   if (button.dataset.operation) {
     const operation = button.dataset.operation;
     run(

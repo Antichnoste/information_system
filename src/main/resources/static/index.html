@@ -6,7 +6,7 @@
     <title>HumanBeing</title>
     <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
-    <script src="app.js" defer></script>
+    <script src="app.js?v=2" defer></script>
   </head>
   <body class="auth-page">
     <header class="site-header">
@@ -129,6 +129,13 @@
         </section>
         <section id="cars" hidden>
           <h2>Автомобили</h2>
+          <fieldset id="cache-logging" hidden>
+            <legend>Статистика L2-кэша</legend>
+            <div class="toolbar">
+              <button type="button" data-logging="true">Включить логирование</button>
+              <button type="button" data-logging="false" class="secondary">Выключить логирование</button>
+            </div>
+          </fieldset>
           <button type="button" data-create="cars">Добавить автомобиль</button>
           <p>Один автомобиль может быть связан с несколькими персонажами.</p>
           <div id="cars-table" class="table-scroll"></div>

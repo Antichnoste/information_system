@@ -11,6 +11,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.example.lab.dto.AuthRequest;
 import org.example.lab.dto.AuthResponse;
+import org.example.lab.model.UserRole;
 import org.example.lab.service.AuthService;
 
 @Path("auth")
@@ -26,25 +27,26 @@ public class AuthController {
     @POST
     @Path("register")
     public Response register(@NotNull(message = "Укажите логин и пароль") @Valid AuthRequest input) {
-        String username = authService.register(input);
         return Response.status(Response.Status.CREATED)
-                        .entity(new AuthResponse(username))
+                        .entity(authService.register(input))
                         .build();
     }
 
     @POST
     @Path("login")
     public AuthResponse login(@NotNull(message = "Укажите логин и пароль") @Valid AuthRequest input) {
-        String username = authService.authenticate(input);
-        request.getSession(true).setAttribute("username", username);
-        return new AuthResponse(username);
+        AuthResponse user = authService.authenticate(input);
+        HttpSession session = request.getSession(true);
+        session.setAttribute("username", user.getUsername());
+        session.setAttribute("role", user.getRole());
+        return user;
     }
 
     @GET
     @Path("session")
     public AuthResponse session() {
         HttpSession session = request.getSession(false);
-        return new AuthResponse((String) session.getAttribute("username"));
+        return new AuthResponse((String) session.getAttribute("username"), (UserRole) session.getAttribute("role"));
     }
 
     @POST

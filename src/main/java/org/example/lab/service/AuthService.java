@@ -6,6 +6,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import org.example.lab.dto.AuthRequest;
+import org.example.lab.dto.AuthResponse;
 import org.example.lab.model.AppUser;
 import org.example.lab.model.UserRole;
 import org.example.lab.repository.AppUserRepository;
@@ -17,7 +18,7 @@ public class AuthService {
     private AppUserRepository appUserRepository;
 
     @Transactional
-    public String register(AuthRequest input) {
+    public AuthResponse register(AuthRequest input) {
         if (appUserRepository.findByUsername(input.getUsername()) != null) {
             throw new WebApplicationException(GlobalExceptionHandler.response(409, "Этот логин уже занят"));
         }
@@ -27,10 +28,10 @@ public class AuthService {
         user.setPasswordHash(Passwords.hash(input.getPassword()));
         user.setRole(UserRole.USER);
         appUserRepository.save(user);
-        return user.getUsername();
+        return new AuthResponse(user.getUsername(), user.getRole());
     }
 
-    public String authenticate(AuthRequest input) {
+    public AuthResponse authenticate(AuthRequest input) {
         if (input == null || input.getUsername() == null || input.getPassword() == null) {
             throw new WebApplicationException(GlobalExceptionHandler.response(400, "Укажите логин и пароль"));
         }
@@ -44,6 +45,6 @@ public class AuthService {
             throw new WebApplicationException(GlobalExceptionHandler.response(401, "Неверный логин или пароль"));
         }
 
-        return user.getUsername();
+        return new AuthResponse(user.getUsername(), user.getRole());
     }
 }
