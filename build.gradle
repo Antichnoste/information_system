@@ -2,7 +2,14 @@ plugins { id 'java'; id 'war' }
 group = 'org.example'
 version = '1.0.0'
 java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
-repositories { mavenCentral() }
+def mavenCentralMirror = providers.environmentVariable('MAVEN_CENTRAL_MIRROR')
+repositories {
+    if (mavenCentralMirror.isPresent()) {
+        maven { url = uri(mavenCentralMirror.get()) }
+    } else {
+        mavenCentral()
+    }
+}
 configurations { jdbcDriver }
 dependencies {
     providedCompile 'jakarta.platform:jakarta.jakartaee-api:10.0.0'
